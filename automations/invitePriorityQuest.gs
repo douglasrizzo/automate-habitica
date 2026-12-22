@@ -1,6 +1,7 @@
 /**
  * Chooses the quest scroll with lowest party completion percentage and invites party.
- * Respects AUTO_INVITE_* settings and BANNED_SCROLLS list.
+ * Respects AUTO_INVITE_* settings and BANNED_SCROLLS list when choosing among the player's
+ * own scrolls (counting rivals ignores them, see countQuestRivals()).
  * Run via a delayed trigger after quest completion (see QUEST_INVITE_BASE_DELAY_MS/QUEST_INVITE_RIVAL_INCREMENT_MS).
  * 
  * @returns {void}
@@ -78,9 +79,7 @@ function invitePriorityQuest() {
 
 /**
  * Determines whether a quest scroll would be eligible for auto-invite selection under
- * the current AUTO_INVITE_* settings and BANNED_SCROLLS list -- regardless of who owns it.
- * Used both to filter the player's own scrolls and to check other party members' scrolls
- * when counting rivals, so "eligible" always means "this script would actually invite it."
+ * the current AUTO_INVITE_* settings and BANNED_SCROLLS list.
  *
  * @param {string} questKey - Quest content key
  * @param {Object[]} questCompletionData - Precomputed party quest completion data (from getQuestCompletionData())
@@ -111,8 +110,11 @@ function isQuestScrollEligible(questKey, questCompletionData) {
 }
 
 /**
- * Counts other party members who own at least one auto-invite-eligible quest scroll
- * for a quest with a strictly lower completion percentage than the selected quest.
+ * Counts other party members who own at least one quest scroll for a quest with a
+ * strictly lower completion percentage than the selected quest.
+ * Urgency is party-wide, so every scroll counts, whatever this player's AUTO_INVITE_*
+ * settings and BANNED_SCROLLS say. Quests without completion data (world bosses,
+ * stale keys) never count.
  * Counts members, not scrolls: a member with several qualifying scrolls counts once.
  *
  * @param {Object} selectedQuest - The quest chosen by selectPriorityQuest() (needs .completionPercentage)
@@ -136,12 +138,14 @@ function countQuestRivals(selectedQuest, questCompletionData) {
     }
 
     let isRival = Object.entries(quests).some(([questKey, numScrolls]) => {
-      if (numScrolls <= 0 || !isQuestScrollEligible(questKey, questCompletionData)) {
+      if (numScrolls <= 0) {
         return false;
       }
       let questCompletion = questCompletionData.find((q) => q.questKey === questKey);
-      let completionPercentage = questCompletion ? questCompletion.completionPercentage : 0;
-      return completionPercentage < selectedQuest.completionPercentage;
+      return (
+        typeof questCompletion !== "undefined" &&
+        questCompletion.completionPercentage < selectedQuest.completionPercentage
+      );
     });
 
     if (isRival) {
@@ -154,7 +158,7 @@ function countQuestRivals(selectedQuest, questCompletionData) {
 
 /**
  * Selects the quest with the lowest party completion percentage, and counts how many
- * other party members hold an eligible scroll for a strictly more urgent quest.
+ * other party members hold a scroll for a strictly more urgent quest.
  *
  * @returns {Object} The selected quest (with a `rivals` count) or null if no quest is available
  */
