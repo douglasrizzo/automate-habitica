@@ -66,7 +66,7 @@ const HTTP_SERVER_ERROR_MIN = 500;
 /** Base delay before the quest invite trigger fires, before rival party members are factored in, in ms (10 seconds) */
 const QUEST_INVITE_BASE_DELAY_MS = 10000;
 
-/** Additional delay added per rival party member (one who owns an eligible scroll for a strictly more urgent quest) in ms (15 seconds) */
+/** Additional delay added per rival party member (one who owns any scroll for a strictly more urgent quest) in ms (15 seconds) */
 const QUEST_INVITE_RIVAL_INCREMENT_MS = 15000;
 
 /** Number of quests to list in the quest report (lowest completion % first) */

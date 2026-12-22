@@ -17,7 +17,7 @@ const AUTO_CRON = false; // true or false
 const AUTO_ACCEPT_QUEST_INVITES = true;
 
 const FORCE_START_QUESTS = false; // party leaders only
-const FORCE_START_QUESTS_AFTER_HOURS = 1; // eg. if set to 1, quests will force start after 1h
+const FORCE_START_QUESTS_AFTER_MINUTES = 60; // eg. if set to 60, quests will force start after 1h (checked every 10 min)
 const NOTIFY_MEMBERS_EXCLUDED_FROM_QUEST = false;
 
 const AUTO_INVITE_GOLD_QUESTS = false;
@@ -327,8 +327,8 @@ function validateConstants() {
       valid = false;
     }
 
-    if (typeof FORCE_START_QUESTS_AFTER_HOURS !== "number" || !Number.isInteger(FORCE_START_QUESTS_AFTER_HOURS) || FORCE_START_QUESTS_AFTER_HOURS < 1) {
-      console.log("ERROR: FORCE_START_QUESTS_AFTER_HOURS must be a whole number greater than 0.\n\neg. const FORCE_START_QUESTS_AFTER_HOURS = 1;\n    const FORCE_START_QUESTS_AFTER_HOURS = 8;");
+    if (typeof FORCE_START_QUESTS_AFTER_MINUTES !== "number" || !Number.isInteger(FORCE_START_QUESTS_AFTER_MINUTES) || FORCE_START_QUESTS_AFTER_MINUTES < 1) {
+      console.log("ERROR: FORCE_START_QUESTS_AFTER_MINUTES must be a whole number greater than 0. It replaces FORCE_START_QUESTS_AFTER_HOURS (multiply your old value by 60).\n\neg. const FORCE_START_QUESTS_AFTER_MINUTES = 20;\n    const FORCE_START_QUESTS_AFTER_MINUTES = 60;");
       valid = false;
     }
 

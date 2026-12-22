@@ -1,5 +1,5 @@
 /**
- * Forces pending quests to start after FORCE_START_QUESTS_AFTER_HOURS.
+ * Forces pending quests to start after FORCE_START_QUESTS_AFTER_MINUTES.
  * Only works if the player ran the quest or is the party leader.
  * Run on questInvited/questStarted webhooks and every 10 mins.
  * 
@@ -15,10 +15,10 @@ function forceStartQuest() {
 
       console.log("Quest \"" + getContent().quests[party.quest.key].text + "\" already discovered " + scriptProperties.getProperty("INVITATION_DISCOVERED"));
 
-      // if FORCE_START_QUESTS_AFTER_HOURS hours have passed
-      if ((new Date().getTime() - new Date(scriptProperties.getProperty("INVITATION_DISCOVERED")).getTime()) / MS_PER_HOUR >= FORCE_START_QUESTS_AFTER_HOURS) {
+      // if FORCE_START_QUESTS_AFTER_MINUTES minutes have passed
+      if ((new Date().getTime() - new Date(scriptProperties.getProperty("INVITATION_DISCOVERED")).getTime()) / MS_PER_MINUTE >= FORCE_START_QUESTS_AFTER_MINUTES) {
 
-        console.log(FORCE_START_QUESTS_AFTER_HOURS + " hours have passed, force starting quest");
+        console.log(FORCE_START_QUESTS_AFTER_MINUTES + " minutes have passed, force starting quest");
 
         // force start quest
         try {
@@ -64,7 +64,7 @@ function forceStartQuest() {
         scriptProperties.deleteProperty("INVITATION_DISCOVERED");
 
       } else {
-        console.log(FORCE_START_QUESTS_AFTER_HOURS + " hours have not passed, waiting");
+        console.log(FORCE_START_QUESTS_AFTER_MINUTES + " minutes have not passed, waiting");
       }
 
       // if new pending quest, set variables

@@ -18,7 +18,7 @@ Automatically and immediately accepts [quest](https://habitica.fandom.com/wiki/Q
 
 ### Force Start Quests
 
-Forces pending [quests](https://habitica.fandom.com/wiki/Quests) to start after `FORCE_START_QUESTS_AFTER_HOURS` hours, regardless of how many [party](https://habitica.fandom.com/wiki/Party) members have joined. If the script force starts the quest, and if `NOTIFY_MEMBERS_EXCLUDED_FROM_QUEST` is set to `true`, it sends a [private message](https://habitica.fandom.com/wiki/Private_Messaging) to the player with a list of party members who failed to join.
+Forces pending [quests](https://habitica.fandom.com/wiki/Quests) to start `FORCE_START_QUESTS_AFTER_MINUTES` minutes after the script first sees the invite, regardless of how many [party](https://habitica.fandom.com/wiki/Party) members have joined. The script sees an invite as soon as it arrives through its quest webhook (or at its next 10-minute check, if the webhook missed it), and it checks the timer every 10 minutes, so the quest may start up to 10 minutes after that time. This setting replaced `FORCE_START_QUESTS_AFTER_HOURS`: if you are updating from an older version, multiply your old value by 60. If the script force starts the quest, and if `NOTIFY_MEMBERS_EXCLUDED_FROM_QUEST` is set to `true`, it sends a [private message](https://habitica.fandom.com/wiki/Private_Messaging) to the player with a list of party members who failed to join.
 
 > [!NOTE]
 > Only party leaders can run this automation.
@@ -52,7 +52,7 @@ BANNED_SCROLLS = [
 
 The script always invites the quest with the **lowest [quest completion percentage](#quest-completion-percentage)** among your eligible scrolls. This helps your party work towards completing all quests together, prioritizing quests that fewer party members have finished.
 
-The delay before the invite is sent depends on real contention for something more urgent, not on the selected quest's own completion percentage: `QUEST_INVITE_BASE_DELAY_MS` (10 seconds), plus `QUEST_INVITE_RIVAL_INCREMENT_MS` (15 seconds) for every other party member who owns an eligible scroll for a quest with a **lower** completion percentage than the one about to be invited.
+The delay before the invite is sent depends on real contention for something more urgent, not on the selected quest's own completion percentage: `QUEST_INVITE_BASE_DELAY_MS` (10 seconds), plus `QUEST_INVITE_RIVAL_INCREMENT_MS` (15 seconds) for every other party member who owns a scroll for a quest with a **lower** completion percentage than the one about to be invited. Any scroll with a completion percentage counts (world boss scrolls have none, so they never do), even one whose category you don't auto-invite or that is in your `BANNED_SCROLLS`, since those settings only control which of _your_ scrolls get used.
 
 - If nobody else in the party holds anything more urgent, the invite goes out almost immediately (10 seconds).
 - Each party member who does hold a more urgent scroll adds 15 seconds, giving their own automation (or the member themselves) a window to send that invite first.
